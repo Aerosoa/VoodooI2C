@@ -15,7 +15,11 @@ env:
 jobs:
   build:
     name: Kext Build
-    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26-intel, macos-15-intel, macos-15]
+    runs-on: ${{ matrix.os }}
     env:
       JOB_TYPE: BUILD
     steps:
@@ -67,11 +71,12 @@ jobs:
 
     - uses: actions/upload-artifact@v4
       with:
-        name: VoodooI2C-${{ steps.vars.outputs.sha_short }}
+        name: VoodooI2C-${{ steps.vars.outputs.sha_short }}-${{ matrix.os }}
         path: build/Build/Products/*/*.zip
 
   docs:
     name: Docs
+    if: github.repository == 'VoodooI2C/VoodooI2C'
     runs-on: macos-latest
     steps:
     - name: Checkout VoodooI2C
@@ -121,6 +126,7 @@ jobs:
   
   lint:
     name: Lint
+    if: github.repository == 'VoodooI2C/VoodooI2C'
     runs-on: macos-latest
     steps:
       - name: Checkout VoodooI2C
